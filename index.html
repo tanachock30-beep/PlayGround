@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>The Wild — Survival</title>
+  <style>
+    :root { --ink:#172514; --gold:#f4c76b; --panel:rgba(18,24,16,.88); }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10150d;font-family:Georgia,"Times New Roman",serif;color:#f7f1df}
+    canvas{display:block;width:100%;height:100%;image-rendering:auto}
+    #hud{position:fixed;inset:0;pointer-events:none}.topbar{position:absolute;top:18px;left:18px;right:18px;height:78px;display:flex;justify-content:space-between;align-items:flex-start}
+    .status{display:flex;gap:8px}.stat{width:155px;height:58px;border:1px solid rgba(244,199,107,.25);background:var(--panel);border-radius:5px;padding:8px 10px 7px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+    .statHead{display:flex;align-items:center;gap:7px;font-size:13px;text-transform:uppercase;letter-spacing:1.6px;color:#e7d69e}.icon{font-size:17px}.bar{height:7px;margin-top:7px;background:#070906;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px;transition:width .25s}.health{background:#a85a46}.hunger{background:#d5aa4d}.thirst{background:#67a99a}.energy{background:#8fa06d}
+    .daybox{text-align:right;text-shadow:0 2px 8px #000}.daybox .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:3px;color:#d4cfa9}.daybox #dayTime{font-size:23px;letter-spacing:1px;margin-top:4px}.clockLine{width:160px;height:2px;background:linear-gradient(90deg,#f6cc73 50%,transparent);margin-top:7px;float:right}
+    #objective{position:absolute;left:18px;bottom:24px;max-width:300px;background:var(--panel);border-left:3px solid #c1a45e;padding:10px 14px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#cdd0bd}.objectiveTitle{color:#e6ca7a;text-transform:uppercase;letter-spacing:1.6px;font-size:10px;margin-bottom:3px}
+    #prompt{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);background:rgba(15,20,13,.92);border:1px solid rgba(244,199,107,.35);padding:9px 15px;border-radius:4px;font-family:Arial,sans-serif;font-size:13px;opacity:0;transition:opacity .15s}.key{display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid #bba768;border-radius:3px;margin-right:7px;color:#f1d58a}
+    #inventory{position:absolute;right:18px;bottom:24px;display:flex;gap:7px}.slot{width:58px;height:58px;border:1px solid rgba(244,199,107,.24);background:var(--panel);border-radius:4px;display:grid;place-items:center;position:relative;font-size:25px}.slot.selected{border-color:#e7bd63;box-shadow:inset 0 0 18px rgba(231,189,99,.12)}.count{position:absolute;right:5px;bottom:3px;font-family:Arial,sans-serif;font-size:11px;color:#eee}.hotkey{position:absolute;left:5px;top:3px;font-family:Arial,sans-serif;font-size:9px;color:#9d9d87}
+    #start,#gameover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(7,10,6,.18),rgba(7,10,6,.72));pointer-events:auto}.card{text-align:center;width:min(520px,calc(100% - 36px));padding:38px 28px;background:rgba(13,18,12,.88);border:1px solid rgba(236,204,129,.28);box-shadow:0 20px 80px rgba(0,0,0,.5)}.kicker{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:#cbb876}.title{font-size:58px;line-height:.9;margin:14px 0 10px}.subtitle{font-family:Arial,sans-serif;font-size:13px;color:#bfc2af;line-height:1.7}.btn{margin-top:22px;border:1px solid #d7b96d;background:rgba(215,185,109,.12);color:#fff2c7;padding:12px 28px;font:14px Georgia;text-transform:uppercase;letter-spacing:2px;cursor:pointer}.btn:hover{background:rgba(215,185,109,.25)}
+    #gameover{display:none}.hidden{display:none!important}
+    #touch{display:none;position:absolute;inset:0}.stick{position:absolute;left:24px;bottom:28px;width:112px;height:112px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(20,26,18,.28)}.stickDot{position:absolute;width:46px;height:46px;border-radius:50%;left:33px;top:33px;background:rgba(238,215,157,.38);border:1px solid rgba(238,215,157,.5)}.action{position:absolute;right:25px;bottom:38px;width:72px;height:72px;border-radius:50%;border:1px solid rgba(244,199,107,.5);background:rgba(20,26,18,.5);color:#efdaa1;font-size:22px;pointer-events:auto}
+    @media(max-width:700px),(pointer:coarse){.topbar{top:8px;left:8px;right:8px}.status{gap:4px}.stat{width:82px;height:48px;padding:5px 6px}.statHead{font-size:10px;letter-spacing:.5px}.icon{font-size:13px}.daybox #dayTime{font-size:16px}.clockLine{width:100px}.daybox .eyebrow{font-size:8px}.title{font-size:44px}#objective{display:none}#inventory{bottom:18px;right:8px}.slot{width:46px;height:46px;font-size:20px}#touch{display:block}.topbar .stat:nth-child(n+4){display:none}#prompt{bottom:125px;font-size:11px}}
+  </style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div class="topbar"><div class="status">
+    <div class="stat"><div class="statHead"><span class="icon">♥</span> สุขภาพ</div><div class="bar"><div id="health" class="fill health" style="width:100%"></div></div></div>
+    <div class="stat"><div class="statHead"><span class="icon">◈</span> อิ่ม</div><div class="bar"><div id="hunger" class="fill hunger" style="width:100%"></div></div></div>
+    <div class="stat"><div class="statHead"><span class="icon">◆</span> น้ำ</div><div class="bar"><div id="thirst" class="fill thirst" style="width:100%"></div></div></div>
+    <div class="stat"><div class="statHead"><span class="icon">☾</span> พลัง</div><div class="bar"><div id="energy" class="fill energy" style="width:100%"></div></div></div>
+  </div><div class="daybox"><div class="eyebrow">วันแห่งการรอดชีวิต</div><div id="dayTime">วัน 1 · 06:30</div><div class="clockLine"></div></div></div>
+  <div id="objective"><div class="objectiveTitle">เป้าหมายปัจจุบัน</div><span id="objectiveText">หาอาหารและน้ำเพื่อเริ่มต้นการอยู่รอด</span></div>
+  <div id="prompt"></div>
+  <div id="inventory"><div class="slot" data-item="berries"><b class="hotkey">1</b><span>●</span><b class="count" id="berries">0</b></div><div class="slot" data-item="wood"><b class="hotkey">2</b><span>▥</span><b class="count" id="wood">0</b></div><div class="slot" data-item="water"><b class="hotkey">3</b><span>◒</span><b class="count" id="water">0</b></div></div>
+  <div id="touch"><div class="stick" id="stick"><div class="stickDot" id="stickDot"></div></div><button class="action" id="action">E</button></div>
+</div>
+<div id="start"><div class="card"><div class="kicker">ผจญภัยเอาชีวิตรอด</div><div class="title">The Wild</div><div class="subtitle">ป่าปิดล้อม... หาอาหาร ดื่มน้ำ และรักษาชีวิตให้ยาวที่สุด<br>ก้าวต่อไปอาจเป็นทั้งสิ่งช่วยหรือสิ่งอันตราย</div><button class="btn" id="startBtn">เริ่มเดินทาง</button></div></div>
+<div id="gameover"><div class="card"><div class="kicker">การเดินทางสิ้นสุดลง</div><div class="title" id="endTitle">คุณสูญเสียชีวิต</div><div class="subtitle" id="endText"></div><button class="btn" id="againBtn">เริ่มใหม่</button></div></div>
+<script src="game.js"></script>
+</body>
+</html>
